@@ -1,6 +1,7 @@
-// @ts-ignore
-export const handleUpgrade = async (...args) => {
+import type { Socket } from 'node:net'
+import type { Request } from '../Request/Request.ts'
+
+export const handleUpgrade = async (request: Request, socket: Socket) => {
   const module = await import('@lvce-editor/web-socket-server')
-  // @ts-ignore
-  return module.handleUpgrade(...args)
+  return module.handleUpgrade(request, socket)
 }

@@ -31,8 +31,8 @@ test('listen - return parentPort', async () => {
 test('signal - send ready message', async () => {
   const messagePort = {
     postMessage: jest.fn(),
-  } as any
-  IpcChildWithNodeWorker.signal(messagePort)
+  }
+  IpcChildWithNodeWorker.signal(messagePort as unknown as Parameters<typeof IpcChildWithNodeWorker.signal>[0])
   expect(messagePort.postMessage).toHaveBeenCalledTimes(1)
   expect(messagePort.postMessage).toHaveBeenCalledWith(ReadyMessage.readyMessage)
 })

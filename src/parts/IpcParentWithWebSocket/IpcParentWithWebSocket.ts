@@ -15,16 +15,16 @@ export const create = async ({ webSocket }: { webSocket: WebSocket }) => {
   return webSocket
 }
 
-class IpcParentWithWebSocket extends Ipc<WebSocket> {
-  override getData(event: any) {
+class IpcParentWithWebSocket extends Ipc<WebSocket, [MessageEvent<string>]> {
+  override getData(event: MessageEvent<string>) {
     return Json.parse(event.data)
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     this._rawIpc.send(Json.stringifyCompact(message))
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     throw new Error('sendAndTransfer not supported')
   }
 
@@ -32,11 +32,11 @@ class IpcParentWithWebSocket extends Ipc<WebSocket> {
     this._rawIpc.close()
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     this._rawIpc.addEventListener('close', callback)
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<string>]) => void) {
     this._rawIpc.addEventListener('message', callback)
   }
 }

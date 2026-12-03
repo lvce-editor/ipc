@@ -1,5 +1,5 @@
-export const getActualDataElectron = (event: any) => {
-  const { data, ports } = event
+export const getActualDataElectron = (event: Electron.MessageEvent) => {
+  const { data, ports } = event as { readonly data: { readonly params: readonly unknown[] }; readonly ports: readonly Electron.MessagePortMain[] }
   if (ports.length === 0) {
     return data
   }

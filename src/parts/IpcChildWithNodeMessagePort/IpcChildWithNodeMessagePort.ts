@@ -1,3 +1,4 @@
+import type { MessagePort } from 'node:worker_threads'
 import { IpcError } from '../IpcError/IpcError.ts'
 import * as IsMessagePort from '../IsMessagePort/IsMessagePort.ts'
 
@@ -8,20 +9,20 @@ export const listen = async ({ messagePort }: { messagePort: unknown }) => {
   return messagePort
 }
 
-export const signal = (messagePort: any) => {
+export const signal = (messagePort: MessagePort) => {
   messagePort.start()
 }
 
-export const wrap = (port: any) => {
+export const wrap = (port: MessagePort) => {
   const wrap = {
     dispose() {
       wrap.port.close()
     },
-    off(event: any, listener: any) {
+    off(event: string, listener: (event: unknown) => void) {
       wrap.port.off(event, listener)
     },
-    on(event: any, listener: any) {
-      const wrappedListener = (message: any) => {
+    on(event: string, listener: (event: unknown) => void) {
+      const wrappedListener = (message: unknown) => {
         const event = {
           data: message,
           target: wrap,
@@ -32,15 +33,12 @@ export const wrap = (port: any) => {
       return undefined
     },
     port,
-    send(message: any) {
+    send(message: unknown) {
       wrap.port.postMessage(message)
     },
     start() {
       throw new Error('start method is deprecated')
     },
-    /**
-     * @type {any}
-     */
     wrappedListener: undefined,
   }
   return wrap

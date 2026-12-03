@@ -1,6 +1,5 @@
-// @ts-ignore
-export const getUtilityProcessPortData = (event) => {
-  const { data, ports } = event
+export const getUtilityProcessPortData = (event: Electron.MessageEvent) => {
+  const { data, ports } = event as { readonly data: { readonly params: readonly unknown[] }; readonly ports: readonly Electron.MessagePortMain[] }
   if (ports.length === 0) {
     return data
   }

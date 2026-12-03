@@ -23,14 +23,14 @@ export const signal = (messagePort: MessagePort) => {
   messagePort.start()
 }
 
-class IpcParentWithModuleWorkerAndWorkaroundForChromeDevtoolsBug extends Ipc<MessagePort> {
+class IpcParentWithModuleWorkerAndWorkaroundForChromeDevtoolsBug extends Ipc<MessagePort, [MessageEvent<unknown>]> {
   override getData = GetData.getData
 
-  override send(message: any) {
+  override send(message: unknown) {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrables.getTransferrables(message)
     this._rawIpc.postMessage(message, transfer)
   }
@@ -39,12 +39,12 @@ class IpcParentWithModuleWorkerAndWorkaroundForChromeDevtoolsBug extends Ipc<Mes
     this._rawIpc.close()
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<unknown>]) => void) {
     this._rawIpc.addEventListener('message', callback)
     this._rawIpc.start()
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     // ignore
   }
 }

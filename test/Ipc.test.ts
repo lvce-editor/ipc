@@ -5,29 +5,28 @@ test('name', () => {
   expect(Ipc.name).toBe('Ipc')
 })
 
-class TestIpc extends Ipc<MessagePort> {
-  getData(event: MessageEvent) {
+class TestIpc extends Ipc<MessagePort, [MessageEvent<unknown>]> {
+  getData(event: MessageEvent<unknown>) {
     return event.data
   }
 
-  send(message: any): void {
+  send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  sendAndTransfer(message: any): void {
-    const transfer: any = []
-    this._rawIpc.postMessage(message, transfer)
+  sendAndTransfer(message: unknown, transfer: readonly Transferable[] = []): void {
+    this._rawIpc.postMessage(message, [...transfer])
   }
 
   dispose(): void {
     this._rawIpc.close()
   }
 
-  onClose(callback: any) {
+  onClose(_callback: () => void) {
     // not implemented
   }
 
-  onMessage(callback: any) {
+  onMessage(callback: (event: MessageEvent<unknown>) => void) {
     if (this._rawIpc && this._rawIpc.addEventListener) {
       this._rawIpc.addEventListener('message', callback)
     }
@@ -64,7 +63,6 @@ test('sendAndTransfer message', async () => {
   const { promise, resolve } = Promise.withResolvers<MessageEvent>()
   port2.addEventListener('message', resolve)
   const array = new Uint8Array([1])
-  // @ts-ignore
   ipc.sendAndTransfer(array, [array.buffer])
   const message = await promise
   expect(message.data).toEqual(new Uint8Array([1]))
@@ -76,7 +74,7 @@ test('dispose - close', () => {
   const close = jest.fn()
   const port = {
     close,
-  } as any as MessagePort
+  } as unknown as MessagePort
   const ipc = new TestIpc(port)
   ipc.dispose()
   expect(close).toHaveBeenCalledTimes(1)

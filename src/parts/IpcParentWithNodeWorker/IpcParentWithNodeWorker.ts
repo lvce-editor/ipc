@@ -1,4 +1,4 @@
-import type { Worker } from 'node:worker_threads'
+import type { Transferable as NodeTransferable, Worker } from 'node:worker_threads'
 import * as Assert from '../Assert/Assert.ts'
 import * as FirstNodeWorkerEventType from '../FirstNodeWorkerEventType/FirstNodeWorkerEventType.ts'
 import * as FixNodeWorkerParameters from '../FixNodeWorkerParameters/FixNodeWorkerParameters.ts'
@@ -9,7 +9,7 @@ import * as ReadyMessage from '../ReadyMessage/ReadyMessage.ts'
 
 export interface IpcParentWithNodeWorkerOptions {
   readonly argv?: readonly string[]
-  readonly env?: any
+  readonly env?: NodeJS.ProcessEnv
   readonly execArgv?: string[]
   readonly name?: 'inherit'
   readonly path: string
@@ -46,29 +46,29 @@ export const create = async ({ argv = [], env = process.env, execArgv = [], name
   return worker
 }
 
-class IpcParentWithNodeWorker extends Ipc<Worker> {
-  override getData(message: any) {
+class IpcParentWithNodeWorker extends Ipc<Worker, [unknown]> {
+  override getData(message: unknown) {
     return message
   }
 
-  override send(message: any) {
+  override send(message: unknown) {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const { newValue, transfer } = FixNodeWorkerParameters.fixNodeWorkerParameters(message)
-    this._rawIpc.postMessage(newValue, transfer)
+    this._rawIpc.postMessage(newValue, transfer as readonly NodeTransferable[])
   }
 
   override async dispose(): Promise<void> {
     await this._rawIpc.terminate()
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     this._rawIpc.on('exit', callback)
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [unknown]) => void) {
     this._rawIpc.on('message', callback)
   }
 }

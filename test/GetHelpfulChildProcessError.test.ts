@@ -113,8 +113,9 @@ ReferenceError: ProcessListeners is not defined
 Node.js v18.16.1
 `
 
-  // @ts-ignore
-  const { message, stack } = GetHelpfulChildProcessError.getHelpfulChildProcessError('', stderr)
+  const error = GetHelpfulChildProcessError.getHelpfulChildProcessError('', stderr)
+  const { message } = error
+  const stack = 'stack' in error ? error.stack : undefined
   expect(message).toBe(`ReferenceError: ProcessListeners is not defined`)
   expect(stack).toEqual([
     `    at Module.main (/test/packages/pty-host/src/parts/Main/Main.js:9:42)`,
@@ -156,8 +157,7 @@ Node.js v18.18.2
   expect(error.message).toBe(
     "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/test/packages/embeds-worker/src/embedsProcessMain.js' imported from /test/packages/main-process/    at new NodeError (node:internal/errors:405:5)",
   )
-  // @ts-ignore
-  expect(error.stack).toBeUndefined()
+  expect('stack' in error ? error.stack : undefined).toBeUndefined()
 })
 
 test('getHelpfulChildProcessError - module not found 3', () => {
@@ -186,6 +186,5 @@ Node.js v20.15.1
   expect(error.message).toBe(
     "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/test/packages/shared-process/node_modules/@lvce-editor/preview-process/dist/index.js' imported from /test/packages/main-process/",
   )
-  // @ts-ignore
-  expect(error.stack).toBeUndefined()
+  expect('stack' in error ? error.stack : undefined).toBeUndefined()
 })

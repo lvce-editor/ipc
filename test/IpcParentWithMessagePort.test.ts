@@ -3,12 +3,11 @@ import * as IpcParentWithMessagePort from '../src/parts/IpcParentWithMessagePort
 
 test('send', async () => {
   const { port1, port2 } = new MessageChannel()
-  const { promise, resolve } = Promise.withResolvers()
+  const { promise, resolve } = Promise.withResolvers<MessageEvent<unknown>>()
   port2.onmessage = resolve
   const ipc = IpcParentWithMessagePort.wrap(port1)
   ipc.send('test')
   const response = await promise
-  // @ts-ignore
   expect(response.data).toBe('test')
   port1.close()
   port2.close()
@@ -16,14 +15,12 @@ test('send', async () => {
 
 test('receive', async () => {
   const { port1, port2 } = new MessageChannel()
-  const { promise, resolve } = Promise.withResolvers()
+  const { promise, resolve } = Promise.withResolvers<MessageEvent<unknown>>()
   const ipc = IpcParentWithMessagePort.wrap(port1)
   ipc.addEventListener('message', resolve)
   port2.postMessage('test')
   const response = await promise
-  // @ts-ignore
   expect(response.target).toBe(ipc)
-  // @ts-ignore
   expect(response.data).toBe('test')
   port1.close()
   port2.close()

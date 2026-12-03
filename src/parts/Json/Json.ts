@@ -1,6 +1,6 @@
 import { VError } from '../VError/VError.ts'
 
-export const stringifyCompact = (value: any) => {
+export const stringifyCompact = (value: unknown) => {
   return JSON.stringify(value)
 }
 

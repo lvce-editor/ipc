@@ -1,4 +1,4 @@
-export const removeValues = (value: unknown, toRemove: readonly unknown[]): any => {
+export const removeValues = (value: unknown, toRemove: readonly unknown[]): unknown => {
   if (!value) {
     return value
   }
@@ -12,7 +12,7 @@ export const removeValues = (value: unknown, toRemove: readonly unknown[]): any 
     return newItems
   }
   if (typeof value === 'object') {
-    const newObject = Object.create(null)
+    const newObject: Record<string, unknown> = Object.create(null)
     for (const [key, property] of Object.entries(value)) {
       if (!toRemove.includes(property)) {
         newObject[key] = removeValues(property, toRemove)

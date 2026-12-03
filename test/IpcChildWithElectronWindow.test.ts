@@ -2,7 +2,6 @@ import { expect, test, beforeAll, jest } from '@jest/globals'
 import * as IpcChildWithElectronWindow from '../src/parts/IpcChildWithElectronWindow/IpcChildWithElectronWindow.ts'
 
 beforeAll(() => {
-  // @ts-ignore
   Object.defineProperty(globalThis, 'location', {
     configurable: true,
     value: { origin: 'test://test' },
@@ -12,9 +11,9 @@ beforeAll(() => {
 
 test('onMessage - ignore events with messagePorts', async () => {
   const mockWindow = new EventTarget()
-  const ipc = IpcChildWithElectronWindow.wrap(mockWindow)
+  const ipc = IpcChildWithElectronWindow.wrap(mockWindow as unknown as Window)
 
-  const messages: any[] = []
+  const messages: unknown[] = []
   const handleMessage = (event: MessageEvent) => {
     messages.push(event.data)
   }
@@ -30,9 +29,9 @@ test('onMessage - ignore events with messagePorts', async () => {
 
 test('onMessage - forward message events', async () => {
   const mockWindow = new EventTarget()
-  const ipc = IpcChildWithElectronWindow.wrap(mockWindow)
+  const ipc = IpcChildWithElectronWindow.wrap(mockWindow as unknown as Window)
 
-  const messages: any[] = []
+  const messages: unknown[] = []
   const handleMessage = (event: MessageEvent) => {
     messages.push(event.data)
   }
@@ -57,9 +56,9 @@ test('onMessage - forward message events', async () => {
 
 test('onMessage - forward multiple message events', async () => {
   const mockWindow = new EventTarget()
-  const ipc = IpcChildWithElectronWindow.wrap(mockWindow)
+  const ipc = IpcChildWithElectronWindow.wrap(mockWindow as unknown as Window)
 
-  const messages: any[] = []
+  const messages: unknown[] = []
   const handleMessage = (event: MessageEvent) => {
     messages.push(event.data)
   }
@@ -101,7 +100,7 @@ test('sendAndTransfer - move transferrable parameters to transfer array', async 
     addEventListener: jest.fn(),
     postMessage: jest.fn(),
   }
-  const ipc = IpcChildWithElectronWindow.wrap(mockWindow)
+  const ipc = IpcChildWithElectronWindow.wrap(mockWindow as unknown as Window)
   const { port1: port3 } = new MessageChannel()
   const message = {
     jsonrpc: '2.0',
