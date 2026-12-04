@@ -1,4 +1,4 @@
-import type { ChildProcess } from 'node:child_process'
+import type { ChildProcess, SendHandle, Serializable } from 'node:child_process'
 import * as Assert from '../Assert/Assert.ts'
 import { ChildProcessError } from '../ChildProcessError/ChildProcessError.ts'
 import * as FirstNodeWorkerEventType from '../FirstNodeWorkerEventType/FirstNodeWorkerEventType.ts'
@@ -9,8 +9,16 @@ import { IpcError } from '../IpcError/IpcError.ts'
 import * as StopSocketRead from '../StopSocketRead/StopSocketRead.ts'
 import { VError } from '../VError/VError.ts'
 
-// @ts-ignore
-export const create = async ({ argv = [], env, execArgv = [], name = 'child process', path, stdio = 'inherit' }) => {
+interface ForkOptions {
+  readonly argv?: readonly string[]
+  readonly env?: NodeJS.ProcessEnv
+  readonly execArgv?: string[]
+  readonly name?: string
+  readonly path: string
+  readonly stdio?: string
+}
+
+export const create = async ({ argv = [], env, execArgv = [], name = 'child process', path, stdio = 'inherit' }: ForkOptions) => {
   try {
     Assert.string(path)
     const actualArgv = ['--ipc-type=node-forked-process', ...argv]
@@ -37,7 +45,7 @@ export const create = async ({ argv = [], env, execArgv = [], name = 'child proc
   }
 }
 
-class IpcParentWithNodeForkedProcess extends Ipc<ChildProcess> {
+class IpcParentWithNodeForkedProcess extends Ipc<ChildProcess, [unknown]> {
   readonly pid: number | undefined
 
   constructor(childProcess: ChildProcess) {
@@ -45,31 +53,31 @@ class IpcParentWithNodeForkedProcess extends Ipc<ChildProcess> {
     this.pid = childProcess.pid
   }
 
-  override getData(message: any) {
+  override getData(message: unknown) {
     return message
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     if (!this._rawIpc.connected) {
       throw new IpcError('IPC channel is closed')
     }
-    this._rawIpc.send(message)
+    this._rawIpc.send(message as Serializable)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     if (!this._rawIpc.connected) {
       throw new IpcError('IPC channel is closed')
     }
     const { newValue, transfer } = FixNodeParameters.fixNodeChildProcessParameters(message)
     StopSocketRead.stopSocketRead(transfer)
-    this._rawIpc.send(newValue, transfer)
+    this._rawIpc.send(newValue as Serializable, transfer as SendHandle)
   }
 
   override dispose(): void {
     this._rawIpc.kill()
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     const childProcess = this._rawIpc
     const handleClose = () => {
       childProcess.off('disconnect', handleClose)
@@ -80,7 +88,7 @@ class IpcParentWithNodeForkedProcess extends Ipc<ChildProcess> {
     childProcess.once('close', handleClose)
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [unknown]) => void) {
     this._rawIpc.on('message', callback)
   }
 }

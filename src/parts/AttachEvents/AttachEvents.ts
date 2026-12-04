@@ -1,7 +1,7 @@
 import type { IIpc } from '../IIpc/Iipc.ts'
 
-export const attachEvents = (that: IIpc): void => {
-  const handleMessage = (...args: any[]): void => {
+export const attachEvents = <MessageArgs extends unknown[]>(that: IIpc<MessageArgs>): void => {
+  const handleMessage = (...args: MessageArgs): void => {
     const data = that.getData(...args)
     that.dispatchEvent(
       new MessageEvent('message', {
@@ -10,7 +10,7 @@ export const attachEvents = (that: IIpc): void => {
     )
   }
   that.onMessage(handleMessage)
-  const handleClose = (event: any): void => {
+  const handleClose = (): void => {
     that.dispatchEvent(new Event('close'))
   }
   that.onClose(handleClose)

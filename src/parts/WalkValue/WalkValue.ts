@@ -1,4 +1,4 @@
-export const walkValue = (value: unknown, transferrables: unknown[], isTransferrable: (value: any) => boolean) => {
+export const walkValue = (value: unknown, transferrables: unknown[], isTransferrable: (value: unknown) => boolean) => {
   if (!value) {
     return
   }

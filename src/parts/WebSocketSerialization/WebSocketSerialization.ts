@@ -1,9 +1,7 @@
-// @ts-ignore
-export const serialize = (message) => {
+export const serialize = (message: unknown): string => {
   return JSON.stringify(message)
 }
 
-// @ts-ignore
-export const deserialize = (message) => {
+export const deserialize = (message: { readonly toString: () => string }): unknown => {
   return JSON.parse(message.toString())
 }

@@ -11,16 +11,16 @@ export const signal = (global: Window) => {
   global.postMessage(ReadyMessage.readyMessage)
 }
 
-class IpcChildWithWindow extends Ipc<Window> {
-  override getData(event: any) {
+class IpcChildWithWindow extends Ipc<Window, [MessageEvent<unknown>]> {
+  override getData(event: MessageEvent<unknown>) {
     return GetData.getData(event)
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrables.getTransferrables(message)
     this._rawIpc.postMessage(message, location.origin, transfer)
   }
@@ -29,11 +29,11 @@ class IpcChildWithWindow extends Ipc<Window> {
     // ignore
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     // ignore
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<unknown>]) => void) {
     const wrapped = (event: MessageEvent) => {
       const { ports } = event
       if (ports.length > 0) {
@@ -42,10 +42,11 @@ class IpcChildWithWindow extends Ipc<Window> {
       callback(event)
       this._rawIpc.removeEventListener('message', wrapped)
     }
+    // eslint-disable-next-line sonarjs/post-message -- the adapter consumes the current window's in-process message events
     this._rawIpc.addEventListener('message', wrapped)
   }
 }
 
-export const wrap = (window: any) => {
+export const wrap = (window: Window) => {
   return new IpcChildWithWindow(window)
 }

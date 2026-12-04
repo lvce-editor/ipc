@@ -16,24 +16,24 @@ export const signal = (process: NodeJsProcess) => {
   process.send(ReadyMessage.readyMessage)
 }
 
-class IpcChildWithNodeForkedProcess extends Ipc<NodeJsProcess> {
-  override getData(message: any, handle: any) {
+class IpcChildWithNodeForkedProcess extends Ipc<NodeJsProcess, [message: unknown, handle?: unknown]> {
+  override getData(message: unknown, handle?: unknown) {
     return GetActualDataNode.getActualData(message, handle)
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     this._rawIpc.on('close', callback)
   }
 
-  override send(message: any) {
+  override send(message: unknown) {
     this._rawIpc.send(message)
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [message: unknown, handle?: unknown]) => void) {
     this._rawIpc.on('message', callback)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrablesNode.getTransferrablesNode(message)
     this._rawIpc.send(message, transfer)
   }

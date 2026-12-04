@@ -1,4 +1,4 @@
-import type { MessagePort } from 'node:worker_threads'
+import type { MessagePort, Transferable as NodeTransferable } from 'node:worker_threads'
 import * as GetTransferrablesNode from '../GetTransferrablesNode/GetTransferrablesNode.ts'
 import { Ipc } from '../Ipc/Ipc.ts'
 import { IpcError } from '../IpcError/IpcError.ts'
@@ -16,26 +16,26 @@ export const signal = (parentPort: MessagePort) => {
   parentPort.postMessage(ReadyMessage.readyMessage)
 }
 
-class IpcChildWithNodeWorker extends Ipc<MessagePort> {
-  override getData(data: any) {
+class IpcChildWithNodeWorker extends Ipc<MessagePort, [unknown]> {
+  override getData(data: unknown) {
     return data
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     this._rawIpc.on('close', callback)
   }
 
-  override send(message: any) {
+  override send(message: unknown) {
     this._rawIpc.postMessage(message)
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [unknown]) => void) {
     this._rawIpc.on('message', callback)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrablesNode.getTransferrablesNode(message)
-    this._rawIpc.postMessage(message, transfer)
+    this._rawIpc.postMessage(message, transfer as unknown as NodeTransferable[])
   }
 
   override dispose(): void {

@@ -8,7 +8,7 @@ import { IpcError } from '../IpcError/IpcError.ts'
 
 interface UtilityProcessOptions {
   readonly argv?: readonly string[]
-  readonly env?: any
+  readonly env?: NodeJS.ProcessEnv
   readonly execArgv?: string[]
   readonly name: string
   readonly path: string
@@ -25,50 +25,46 @@ export const create = async ({ argv = [], env = process.env, execArgv = [], name
     stdio: 'pipe',
   })
   const handleExit = () => {
-    // @ts-ignore
-    childProcess.stdout.unpipe(process.stdout)
-    // @ts-ignore
-    childProcess.stderr.unpipe(process.stderr)
+    childProcess.stdout?.unpipe(process.stdout)
+    childProcess.stderr?.unpipe(process.stderr)
   }
   childProcess.once('exit', handleExit)
-  // @ts-ignore
-  childProcess.stdout.pipe(process.stdout)
+  childProcess.stdout?.pipe(process.stdout)
   const { stderr, stdout, type } = await GetFirstUtilityProcessEvent.getFirstUtilityProcessEvent(childProcess)
   if (type === FirstNodeWorkerEventType.Exit) {
     throw new IpcError(`Utility process exited before ipc connection was established`, stdout, stderr)
   }
-  // @ts-ignore
-  childProcess.stderr.pipe(process.stderr)
+  childProcess.stderr?.pipe(process.stderr)
   return childProcess
 }
 
-class IpcParentWithElectronUtilityProcess extends Ipc<UtilityProcess> {
-  override getData(data: any) {
+class IpcParentWithElectronUtilityProcess extends Ipc<UtilityProcess, [unknown]> {
+  override getData(data: unknown) {
     return data
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const { newValue, transfer } = FixElectronParameters.fixElectronParameters(message)
-    this._rawIpc.postMessage(newValue, transfer)
+    this._rawIpc.postMessage(newValue, transfer as unknown as Electron.MessagePortMain[])
   }
 
   override dispose(): void {
     this._rawIpc.kill()
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     this._rawIpc.on('exit', callback)
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [unknown]) => void) {
     this._rawIpc.on('message', callback)
   }
 }
 
-export const wrap = (process: any) => {
+export const wrap = (process: UtilityProcess) => {
   return new IpcParentWithElectronUtilityProcess(process)
 }

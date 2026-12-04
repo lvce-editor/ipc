@@ -2,7 +2,7 @@ import * as JoinLines from '../JoinLines/JoinLines.ts'
 import * as SplitLines from '../SplitLines/SplitLines.ts'
 
 export class WorkerError extends Error {
-  constructor(event: any) {
+  constructor(event: ErrorEvent) {
     super(event.message)
     const stackLines = SplitLines.splitLines(this.stack || '')
     const relevantLines = stackLines.slice(1)

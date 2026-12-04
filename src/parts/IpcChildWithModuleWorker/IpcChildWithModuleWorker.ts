@@ -4,30 +4,27 @@ import { Ipc } from '../Ipc/Ipc.ts'
 import * as ReadyMessage from '../ReadyMessage/ReadyMessage.ts'
 
 export const listen = () => {
-  // @ts-ignore
   if (typeof WorkerGlobalScope === 'undefined') {
     throw new TypeError('module is not in web worker scope')
   }
-  return globalThis
+  return globalThis as unknown as DedicatedWorkerGlobalScope
 }
 
-export const signal = (global: any) => {
+export const signal = (global: DedicatedWorkerGlobalScope) => {
   global.postMessage(ReadyMessage.readyMessage)
 }
 
-class IpcChildWithModuleWorker extends Ipc<WorkerGlobalScope> {
-  override getData(event: any) {
+class IpcChildWithModuleWorker extends Ipc<DedicatedWorkerGlobalScope, [MessageEvent<unknown>]> {
+  override getData(event: MessageEvent<unknown>) {
     return GetData.getData(event)
   }
 
-  override send(message: any): void {
-    // @ts-ignore
+  override send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrables.getTransferrables(message)
-    // @ts-ignore
     this._rawIpc.postMessage(message, transfer)
   }
 
@@ -35,15 +32,15 @@ class IpcChildWithModuleWorker extends Ipc<WorkerGlobalScope> {
     // ignore
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     // ignore
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<unknown>]) => void) {
     this._rawIpc.addEventListener('message', callback)
   }
 }
 
-export const wrap = (global: any) => {
+export const wrap = (global: DedicatedWorkerGlobalScope) => {
   return new IpcChildWithModuleWorker(global)
 }

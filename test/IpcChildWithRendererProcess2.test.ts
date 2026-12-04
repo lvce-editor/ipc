@@ -1,11 +1,12 @@
+import type { WebContents } from 'electron'
 import { expect, jest, test } from '@jest/globals'
 import * as IpcChildWithRendererProcess2 from '../src/parts/IpcChildWithRendererProcess2/IpcChildWithRendererProcess2.ts'
 
 const createMockWebContents = () => {
-  let messageListener: ((event: any, message: any) => void) | undefined
+  let messageListener: ((event: unknown, message: unknown) => void) | undefined
   const webContents = {
     ipc: {
-      on: jest.fn((_channel: string, listener: (event: any, message: any) => void) => {
+      on: jest.fn((_channel: string, listener: (event: unknown, message: unknown) => void) => {
         messageListener = listener
       }),
     },
@@ -13,7 +14,7 @@ const createMockWebContents = () => {
     postMessage: jest.fn(),
   }
   return {
-    emitMessage(event: any, message: any) {
+    emitMessage(event: unknown, message: unknown) {
       messageListener?.(event, message)
     },
     webContents,
@@ -22,8 +23,8 @@ const createMockWebContents = () => {
 
 test('appends transferred ports and sender id to renderer requests', () => {
   const { emitMessage, webContents } = createMockWebContents()
-  const ipc = IpcChildWithRendererProcess2.wrap(webContents as any)
-  const messages: any[] = []
+  const ipc = IpcChildWithRendererProcess2.wrap(webContents as unknown as WebContents)
+  const messages: unknown[] = []
   ipc.addEventListener('message', (event: MessageEvent) => {
     messages.push(event.data)
   })
@@ -51,8 +52,8 @@ test('appends transferred ports and sender id to renderer requests', () => {
 
 test('forwards renderer responses without request parameters', () => {
   const { emitMessage, webContents } = createMockWebContents()
-  const ipc = IpcChildWithRendererProcess2.wrap(webContents as any)
-  const messages: any[] = []
+  const ipc = IpcChildWithRendererProcess2.wrap(webContents as unknown as WebContents)
+  const messages: unknown[] = []
   ipc.addEventListener('message', (event: MessageEvent) => {
     messages.push(event.data)
   })

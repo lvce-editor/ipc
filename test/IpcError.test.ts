@@ -10,16 +10,13 @@ test('module not found error', () => {
   const stdout = ''
   const stderr = `Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/packages/shared-process/node_modules/@lvce-editor/embeds-process/src/embedsProcessMain-not.js' imported from /packages/main-process/`
   const error = new IpcError(message, stdout, stderr)
-  // @ts-ignore
   expect(error.message).toBe(
     `Utility Process exited before connection: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/packages/shared-process/node_modules/@lvce-editor/embeds-process/src/embedsProcessMain-not.js' imported from /packages/main-process/`,
   )
-  // @ts-ignore
   expect(error.stack)
     .toMatch(`VError: Utility Process exited before connection: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/packages/shared-process/node_modules/@lvce-editor/embeds-process/src/embedsProcessMain-not.js' imported from /packages/main-process/
     at`)
-  // @ts-ignore
-  expect(error.code).toBe(`ERR_MODULE_NOT_FOUND`)
+  expect((error as IpcError & { readonly code?: string }).code).toBe(`ERR_MODULE_NOT_FOUND`)
 })
 
 test('another module not found error', () => {
@@ -46,14 +43,11 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/test/packages/shared-process/
 
 Node.js v20.15.1`
   const error = new IpcError(message, stdout, stderr)
-  // @ts-ignore
   expect(error.message).toBe(
     `Utility process exited before ipc connection was established: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/test/packages/shared-process/node_modules/@lvce-editor/preview-process/dist/index.js' imported from /test/packages/main-process/`,
   )
-  // @ts-ignore
   expect(error.stack)
     .toMatch(`VError: Utility process exited before ipc connection was established: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/test/packages/shared-process/node_modules/@lvce-editor/preview-process/dist/index.js' imported from /test/packages/main-process/
     at`)
-  // @ts-ignore
-  expect(error.code).toBe(`ERR_MODULE_NOT_FOUND`)
+  expect((error as IpcError & { readonly code?: string }).code).toBe(`ERR_MODULE_NOT_FOUND`)
 })

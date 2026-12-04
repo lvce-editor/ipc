@@ -1,9 +1,8 @@
+import type { WebSocket as NodeWebSocket } from 'ws'
 import * as FirstWebSocketEventType from '../FirstWebSocketEventType/FirstWebSocketEventType.ts'
 import * as GetFirstEvent from '../GetFirstEvent/GetFirstEvent.ts'
 
-// @ts-ignore
-export const getFirstWebSocketEvent = async (webSocket) => {
-  // @ts-ignore
+export const getFirstWebSocketEvent = async (webSocket: NodeWebSocket) => {
   const { WebSocket } = await import('ws')
 
   switch (webSocket.readyState) {
@@ -20,7 +19,6 @@ export const getFirstWebSocketEvent = async (webSocket) => {
     default:
       break
   }
-  // @ts-ignore
   const { event, type } = await GetFirstEvent.getFirstEvent(webSocket, {
     close: FirstWebSocketEventType.Close,
     open: FirstWebSocketEventType.Open,

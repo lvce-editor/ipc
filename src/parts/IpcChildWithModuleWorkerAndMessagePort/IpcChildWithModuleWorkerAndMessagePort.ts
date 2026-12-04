@@ -9,7 +9,11 @@ export const listen = async () => {
   const parentIpcRaw = IpcChildWithModuleWorker.listen()
   IpcChildWithModuleWorker.signal(parentIpcRaw)
   const parentIpc = IpcChildWithModuleWorker.wrap(parentIpcRaw)
-  const firstMessage = await WaitForFirstMessage.waitForFirstMessage(parentIpc)
+  const firstMessage = await WaitForFirstMessage.waitForFirstMessage<{
+    readonly id: number
+    readonly method: string
+    readonly params: readonly [unknown, MessagePort]
+  }>(parentIpc)
   if (firstMessage.method !== 'initialize') {
     throw new IpcError('unexpected first message')
   }
@@ -27,16 +31,16 @@ export const listen = async () => {
   return globalThis
 }
 
-class IpcChildWithModuleWorkerAndMessagePort extends Ipc<MessagePort> {
-  override getData(event: any) {
+class IpcChildWithModuleWorkerAndMessagePort extends Ipc<MessagePort, [MessageEvent<unknown>]> {
+  override getData(event: MessageEvent<unknown>) {
     return GetData.getData(event)
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrables.getTransferrables(message)
     this._rawIpc.postMessage(message, transfer)
   }
@@ -47,16 +51,16 @@ class IpcChildWithModuleWorkerAndMessagePort extends Ipc<MessagePort> {
     }
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     // ignore
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<unknown>]) => void) {
     this._rawIpc.addEventListener('message', callback)
     this._rawIpc.start()
   }
 }
 
-export const wrap = (port: any) => {
+export const wrap = (port: MessagePort) => {
   return new IpcChildWithModuleWorkerAndMessagePort(port)
 }

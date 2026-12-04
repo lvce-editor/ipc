@@ -22,13 +22,13 @@ export const getFirstNodeChildProcessEvent = async (childProcess: ChildProcess):
     const handleStdoutData = (data: string): void => {
       stdout += data
     }
-    const handleMessage = (event: any): void => {
+    const handleMessage = (event: unknown): void => {
       cleanup({ event, stderr, stdout, type: FirstNodeWorkerEventType.Message })
     }
-    const handleExit = (event: any): void => {
+    const handleExit = (event: unknown): void => {
       cleanup({ event, stderr, stdout, type: FirstNodeWorkerEventType.Exit })
     }
-    const handleError = (event: any): void => {
+    const handleError = (event: unknown): void => {
       cleanup({ event, stderr, stdout, type: FirstNodeWorkerEventType.Error })
     }
     if (childProcess.stdout && childProcess.stderr) {

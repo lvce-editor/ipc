@@ -7,10 +7,8 @@ export const getFirstUtilityProcessEvent = async (utilityProcess: UtilityProcess
   let stdout = ''
   let stderr = ''
   const cleanup = (value: FirstUtilityProcessEvent): void => {
-    // @ts-ignore
-    utilityProcess.stderr.off('data', handleStdErrData)
-    // @ts-ignore
-    utilityProcess.stdout.off('data', handleStdoutData)
+    utilityProcess.stderr?.off('data', handleStdErrData)
+    utilityProcess.stdout?.off('data', handleStdoutData)
     utilityProcess.off('message', handleMessage)
     utilityProcess.off('exit', handleExit)
     resolve(value)
@@ -21,16 +19,14 @@ export const getFirstUtilityProcessEvent = async (utilityProcess: UtilityProcess
   const handleStdoutData = (data: string): void => {
     stdout += data
   }
-  const handleMessage = (event: any): void => {
+  const handleMessage = (event: unknown): void => {
     cleanup({ event, stderr, stdout, type: FirstNodeWorkerEventType.Message })
   }
-  const handleExit = (event: any): void => {
+  const handleExit = (event: unknown): void => {
     cleanup({ event, stderr, stdout, type: FirstNodeWorkerEventType.Exit })
   }
-  // @ts-ignore
-  utilityProcess.stderr.on('data', handleStdErrData)
-  // @ts-ignore
-  utilityProcess.stdout.on('data', handleStdoutData)
+  utilityProcess.stderr?.on('data', handleStdErrData)
+  utilityProcess.stdout?.on('data', handleStdoutData)
   utilityProcess.on('message', handleMessage)
   utilityProcess.on('exit', handleExit)
   const { event, type } = await promise

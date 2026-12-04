@@ -2,9 +2,8 @@ import type { Socket } from 'node:net'
 import { IpcError } from '../IpcError/IpcError.ts'
 import * as IsSocket from '../IsSocket/IsSocket.ts'
 
-type NativeSocket = Socket & { _handle?: { readStop(): number; reading: boolean } | null }
-
 export const stopSocketRead = (value: unknown): void => {
+  type NativeSocket = Socket & { _handle?: { readStop(): number; reading: boolean } | null }
   if (!IsSocket.isSocket(value)) {
     return
   }

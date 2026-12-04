@@ -62,10 +62,11 @@
   "devDependencies": {
     "@babel/preset-typescript": "^7.28.5",
     "@jest/globals": "^30.3.0",
-    "@lvce-editor/eslint-config": "^18.4.0",
+    "@lvce-editor/eslint-config": "^19.0.1",
     "@rollup/plugin-babel": "^7.0.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/jest": "^30.0.0",
+    "@types/ws": "^8.18.2",
     "electron": "^41.5.0",
     "eslint": "^10.8.1",
     "execa": "^9.6.1",

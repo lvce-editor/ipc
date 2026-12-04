@@ -3,9 +3,9 @@ import * as IpcChildWithWindow from '../src/parts/IpcChildWithWindow/IpcChildWit
 
 test('onMessage - ignore events with messagePorts', async () => {
   const mockWindow = new EventTarget()
-  const ipc = IpcChildWithWindow.wrap(mockWindow)
+  const ipc = IpcChildWithWindow.wrap(mockWindow as unknown as Window)
 
-  const messages: any[] = []
+  const messages: unknown[] = []
   const handleMessage = (event: MessageEvent) => {
     messages.push(event.data)
   }
@@ -21,9 +21,9 @@ test('onMessage - ignore events with messagePorts', async () => {
 
 test('onMessage - forward message events', async () => {
   const mockWindow = new EventTarget()
-  const ipc = IpcChildWithWindow.wrap(mockWindow)
+  const ipc = IpcChildWithWindow.wrap(mockWindow as unknown as Window)
 
-  const messages: any[] = []
+  const messages: unknown[] = []
   const handleMessage = (event: MessageEvent) => {
     messages.push(event.data)
   }
@@ -48,9 +48,9 @@ test('onMessage - forward message events', async () => {
 
 test('onMessage - ignore events after first message', async () => {
   const mockWindow = new EventTarget()
-  const ipc = IpcChildWithWindow.wrap(mockWindow)
+  const ipc = IpcChildWithWindow.wrap(mockWindow as unknown as Window)
 
-  const messages: any[] = []
+  const messages: unknown[] = []
   const handleMessage = (event: MessageEvent) => {
     messages.push(event.data)
   }

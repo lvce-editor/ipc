@@ -11,16 +11,16 @@ export const signal = (port: MessagePort) => {
   port.postMessage(ReadyMessage.readyMessage)
 }
 
-class IpcChildWithMessagePort extends Ipc<MessagePort> {
-  override getData(event: any) {
+class IpcChildWithMessagePort extends Ipc<MessagePort, [MessageEvent<unknown>]> {
+  override getData(event: MessageEvent<unknown>) {
     return GetData.getData(event)
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrables.getTransferrables(message)
     this._rawIpc.postMessage(message, transfer)
   }
@@ -29,11 +29,11 @@ class IpcChildWithMessagePort extends Ipc<MessagePort> {
     // ignore
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     // ignore
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<unknown>]) => void) {
     this._rawIpc.addEventListener('message', callback)
     this._rawIpc.start()
   }

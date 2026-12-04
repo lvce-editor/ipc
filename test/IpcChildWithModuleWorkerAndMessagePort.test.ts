@@ -14,9 +14,8 @@ const IpcChildWithModuleWorker = await import('../src/parts/IpcChildWithModuleWo
 
 test('listen - unexpected first message', async () => {
   const target = new EventTarget()
-  // @ts-ignore
   jest.spyOn(IpcChildWithModuleWorker, 'wrap').mockImplementation(() => {
-    return target
+    return target as unknown as ReturnType<typeof IpcChildWithModuleWorker.wrap>
   })
   jest.spyOn(IpcChildWithModuleWorker, 'signal').mockImplementation(() => {
     setTimeout(() => {
@@ -36,9 +35,8 @@ test('listen - send back response', async () => {
     dispose = jest.fn()
   }
   const target = new Ipc()
-  // @ts-ignore
   jest.spyOn(IpcChildWithModuleWorker, 'wrap').mockImplementation(() => {
-    return target
+    return target as unknown as ReturnType<typeof IpcChildWithModuleWorker.wrap>
   })
   const port = {}
   jest.spyOn(IpcChildWithModuleWorker, 'signal').mockImplementation(() => {

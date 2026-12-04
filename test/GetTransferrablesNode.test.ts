@@ -14,6 +14,6 @@ test('socket inside object', () => {
 })
 
 test('no transferrables', () => {
-  const value: any[] = []
+  const value: unknown[] = []
   expect(() => GetTransferrablesNode.getTransferrablesNode(value)).toThrow(new Error('no transferrables found'))
 })

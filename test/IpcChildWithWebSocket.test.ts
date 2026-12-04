@@ -1,4 +1,6 @@
+import type { Socket } from 'node:net'
 import { expect, jest, test } from '@jest/globals'
+import type { Request } from '../src/parts/Request/Request.ts'
 import { IpcError } from '../src/parts/IpcError/IpcError.ts'
 
 jest.unstable_mockModule('../src/parts/WebSocketServer/WebSocketServer.ts', () => {
@@ -16,8 +18,8 @@ const IpcChildWithWebSocket = await import('../src/parts/IpcChildWithWebSocket/I
 const WebSocketServer = await import('../src/parts/WebSocketServer/WebSocketServer.ts')
 
 test('listen - missing request', async () => {
-  const request = undefined as any
-  const handle = {} as any
+  const request = undefined
+  const handle = {} as Socket
   await expect(
     IpcChildWithWebSocket.listen({
       handle,
@@ -27,8 +29,8 @@ test('listen - missing request', async () => {
 })
 
 test('listen - missing handle', async () => {
-  const request = {} as any
-  const handle = undefined as any
+  const request = { headers: {}, httpVersionMajor: 1, httpVersionMinor: 1, method: 'GET', path: '/', query: '', url: '/' } satisfies Request
+  const handle = undefined
   await expect(
     IpcChildWithWebSocket.listen({
       handle,
@@ -38,13 +40,13 @@ test('listen - missing handle', async () => {
 })
 
 test('listen', async () => {
-  const request = {} as any
-  const handle = {} as any
+  const request = { headers: {}, httpVersionMajor: 1, httpVersionMinor: 1, method: 'GET', path: '/', query: '', url: '/' } satisfies Request
+  const handle = {} as Socket
   const webSocket = await IpcChildWithWebSocket.listen({
     handle,
     request,
   })
   expect(webSocket).toBeDefined()
   expect(WebSocketServer.handleUpgrade).toHaveBeenCalledTimes(1)
-  expect(WebSocketServer.handleUpgrade).toHaveBeenCalledWith({}, {})
+  expect(WebSocketServer.handleUpgrade).toHaveBeenCalledWith(request, handle)
 })

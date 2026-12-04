@@ -6,7 +6,6 @@ import { IpcError } from '../IpcError/IpcError.ts'
 import * as ReadyMessage from '../ReadyMessage/ReadyMessage.ts'
 
 export const listen = () => {
-  // @ts-ignore
   const { parentPort } = process
   if (!parentPort) {
     throw new IpcError('parent port must be defined')
@@ -14,37 +13,37 @@ export const listen = () => {
   return parentPort
 }
 
-export const signal = (parentPort: any) => {
+export const signal = (parentPort: MessagePortMain) => {
   parentPort.postMessage(ReadyMessage.readyMessage)
 }
 
-class IpcChildWithElectronUtilityProcess extends Ipc<MessagePortMain> {
-  override getData(event: any) {
+class IpcChildWithElectronUtilityProcess extends Ipc<MessagePortMain, [Electron.MessageEvent]> {
+  override getData(event: Electron.MessageEvent) {
     return GetUtilityProcessPortData.getUtilityProcessPortData(event)
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const { newValue, transfer } = FixElectronParameters.fixElectronParameters(message)
-    this._rawIpc.postMessage(newValue, transfer)
+    this._rawIpc.postMessage(newValue, transfer as unknown as Electron.MessagePortMain[])
   }
 
   override dispose(): void {
     this._rawIpc.close()
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     this._rawIpc.on('close', callback)
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [Electron.MessageEvent]) => void) {
     this._rawIpc.on('message', callback)
   }
 }
 
-export const wrap = (parentPort: any) => {
+export const wrap = (parentPort: MessagePortMain) => {
   return new IpcChildWithElectronUtilityProcess(parentPort)
 }

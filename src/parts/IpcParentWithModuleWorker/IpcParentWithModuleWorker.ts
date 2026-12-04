@@ -17,7 +17,7 @@ export const create = async ({ name, url }: { url: string; name: string }) => {
   const { event, type } = await GetFirstWorkerEvent.getFirstWorkerEvent(worker)
   switch (type) {
     case FirstWorkerEventType.Message:
-      if (event.data !== ReadyMessage.readyMessage) {
+      if ((event as MessageEvent<unknown>).data !== ReadyMessage.readyMessage) {
         throw new IpcError('unexpected first message from worker')
       }
       break
@@ -35,7 +35,7 @@ export const create = async ({ name, url }: { url: string; name: string }) => {
   return worker
 }
 
-const getData = (event: any) => {
+const getData = (event: unknown) => {
   // TODO why are some events not instance of message event?
   if (event instanceof MessageEvent) {
     return event.data
@@ -43,16 +43,16 @@ const getData = (event: any) => {
   return event
 }
 
-class IpcParentWithModuleWorker extends Ipc<Worker> {
-  override getData(event: any) {
+class IpcParentWithModuleWorker extends Ipc<Worker, [MessageEvent<unknown>]> {
+  override getData(event: MessageEvent<unknown>) {
     return getData(event)
   }
 
-  override send(message: any): void {
+  override send(message: unknown): void {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrables.getTransferrables(message)
     this._rawIpc.postMessage(message, transfer)
   }
@@ -61,15 +61,15 @@ class IpcParentWithModuleWorker extends Ipc<Worker> {
     // ignore
   }
 
-  override onClose(callback: any) {
+  override onClose(callback: () => void) {
     // ignore
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<unknown>]) => void) {
     this._rawIpc.addEventListener('message', callback)
   }
 }
 
-export const wrap = (worker: any) => {
+export const wrap = (worker: Worker) => {
   return new IpcParentWithModuleWorker(worker)
 }

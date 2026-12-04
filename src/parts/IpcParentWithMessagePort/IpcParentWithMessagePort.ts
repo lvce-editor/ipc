@@ -23,7 +23,7 @@ export const create = async ({ isMessagePortOpen, messagePort }: { messagePort: 
   if (type !== FirstNodeWorkerEventType.Message) {
     throw new IpcError('Failed to wait for ipc message')
   }
-  if (event.data !== ReadyMessage.readyMessage) {
+  if ((event as MessageEvent<unknown>).data !== ReadyMessage.readyMessage) {
     throw new IpcError('unexpected first message')
   }
   return messagePort
@@ -33,14 +33,14 @@ export const signal = (messagePort: MessagePortMain) => {
   messagePort.start()
 }
 
-class IpcParentWithMessagePort extends Ipc<MessagePort> {
+class IpcParentWithMessagePort extends Ipc<MessagePort, [MessageEvent<unknown>]> {
   override getData = GetData.getData
 
-  override send(message: any) {
+  override send(message: unknown) {
     this._rawIpc.postMessage(message)
   }
 
-  override sendAndTransfer(message: any): void {
+  override sendAndTransfer(message: unknown): void {
     const transfer = GetTransferrables.getTransferrables(message)
     this._rawIpc.postMessage(message, transfer)
   }
@@ -49,13 +49,13 @@ class IpcParentWithMessagePort extends Ipc<MessagePort> {
     this._rawIpc.close()
   }
 
-  override onMessage(callback: any) {
+  override onMessage(callback: (...args: [MessageEvent<unknown>]) => void) {
     this._rawIpc.addEventListener('message', callback)
   }
 
-  override onClose(callback: any) {}
+  override onClose(callback: () => void) {}
 }
 
-export const wrap = (messagePort: any) => {
+export const wrap = (messagePort: MessagePort) => {
   return new IpcParentWithMessagePort(messagePort)
 }
