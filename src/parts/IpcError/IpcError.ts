@@ -1,10 +1,12 @@
 import * as GetHelpfulChildProcessError from '../GetHelpfulChildProcessError/GetHelpfulChildProcessError.ts'
 import { VError } from '../VError/VError.ts'
 
-export class IpcError extends VError {
-  declare readonly stdout: string
-  declare readonly stderr: string
+export interface IpcError {
+  readonly stdout: string
+  readonly stderr: string
+}
 
+export class IpcError extends VError {
   constructor(betterMessage: string, stdout = '', stderr = '') {
     if (stdout || stderr) {
       const details = GetHelpfulChildProcessError.getHelpfulChildProcessError(stdout, stderr)
@@ -24,7 +26,6 @@ export class IpcError extends VError {
       super(betterMessage)
     }
     this.name = 'IpcError'
-    this.stdout = stdout
-    this.stderr = stderr
+    Object.assign(this, { stderr, stdout })
   }
 }
