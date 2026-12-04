@@ -2,10 +2,6 @@ import * as GetHelpfulChildProcessError from '../GetHelpfulChildProcessError/Get
 import * as JoinLines from '../JoinLines/JoinLines.ts'
 import * as SplitLines from '../SplitLines/SplitLines.ts'
 
-export interface ChildProcessError {
-  readonly code?: string
-}
-
 export class ChildProcessError extends Error {
   constructor(stderr: string) {
     const details = GetHelpfulChildProcessError.getHelpfulChildProcessError('', stderr)
