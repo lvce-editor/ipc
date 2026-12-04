@@ -18,13 +18,13 @@ test('listen - unexpected first message', async () => {
     return target as unknown as ReturnType<typeof IpcChildWithModuleWorker.wrap>
   })
   jest.spyOn(IpcChildWithModuleWorker, 'signal').mockImplementation(() => {
-    setTimeout(() => {
+    queueMicrotask(() => {
       target.dispatchEvent(
         new MessageEvent('message', {
           data: {},
         }),
       )
-    }, 0)
+    })
   })
   await expect(IpcChildWithModuleWorkerAndMessagePort.listen()).rejects.toThrow(new Error(`unexpected first message`))
 })
@@ -40,7 +40,7 @@ test('listen - send back response', async () => {
   })
   const port = {}
   jest.spyOn(IpcChildWithModuleWorker, 'signal').mockImplementation(() => {
-    setTimeout(() => {
+    queueMicrotask(() => {
       target.dispatchEvent(
         new MessageEvent('message', {
           data: {
@@ -51,7 +51,7 @@ test('listen - send back response', async () => {
           },
         }),
       )
-    }, 0)
+    })
   })
   expect(await IpcChildWithModuleWorkerAndMessagePort.listen()).toBe(port)
   expect(target.dispose).toHaveBeenCalledTimes(1)
