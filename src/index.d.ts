@@ -15,6 +15,21 @@ interface IpcParent<WrapOptions = any, CreateOptions = any> {
   readonly wrap: (rawIpc: WrapOptions) => Ipc<WrapOptions>
 }
 
+// Structural stand-ins for Electron and DOM types. This declaration file is published,
+// and consumers may compile without the electron package or the DOM lib.
+interface MessagePortMainLike {
+  postMessage(message: any, transfer?: any[]): void
+  start(): void
+  close(): void
+  on(event: string, listener: (...args: any[]) => void): unknown
+}
+
+interface WindowLike {
+  postMessage(message: any, targetOrigin: string, transfer?: any[]): void
+  addEventListener(type: string, listener: (event: any) => void): void
+  removeEventListener(type: string, listener: (event: any) => void): void
+}
+
 interface IpcChildWithMessagePortListenOptions {
   readonly port: MessagePort
 }
@@ -30,7 +45,7 @@ interface IpcParentWithMessagePortCreateOptions {
 export const IpcParentWithMessagePort: IpcParent<MessagePort, IpcParentWithMessagePortCreateOptions>
 
 interface IpcChildWithElectronMessagePortListenOptions {
-  readonly messagePort: import('electron').MessagePortMain
+  readonly messagePort: MessagePortMainLike
 }
 
 interface IpcChildWithElectronUtilityProcessListenOptions {}
@@ -38,9 +53,9 @@ interface IpcChildWithElectronUtilityProcessListenOptions {}
 interface IpcChildWithElectronWindowListenOptions {}
 
 // Electron specific implementations
-export const IpcChildWithElectronMessagePort: IpcChild<import('electron').MessagePortMain, IpcChildWithElectronMessagePortListenOptions>
-export const IpcChildWithElectronUtilityProcess: IpcChild<import('electron').MessagePortMain, IpcChildWithElectronUtilityProcessListenOptions>
-export const IpcChildWithElectronWindow: IpcChild<Window, IpcChildWithElectronWindowListenOptions>
+export const IpcChildWithElectronMessagePort: IpcChild<MessagePortMainLike, IpcChildWithElectronMessagePortListenOptions>
+export const IpcChildWithElectronUtilityProcess: IpcChild<MessagePortMainLike, IpcChildWithElectronUtilityProcessListenOptions>
+export const IpcChildWithElectronWindow: IpcChild<WindowLike, IpcChildWithElectronWindowListenOptions>
 
 // Node specific implementations
 export const IpcChildWithNodeWorker: IpcChild<import('worker_threads').MessagePort>
@@ -53,10 +68,10 @@ export const IpcChildWithModuleWorkerAndMessagePort: IpcChild<MessagePort>
 export const IpcChildWithRendererProcess2: IpcChild<MessagePort>
 
 // Parent implementations
-export const IpcParentWithElectronUtilityProcess: IpcParent<import('electron').MessagePortMain>
+export const IpcParentWithElectronUtilityProcess: IpcParent<MessagePortMainLike>
 export const IpcParentWithNodeForkedProcess: IpcParent<import('child_process').ChildProcess>
 export const IpcParentWithNodeWorker: IpcParent<import('worker_threads').Worker>
-export const IpcParentWithElectronMessagePort: IpcParent<Electron.MessagePortMain>
+export const IpcParentWithElectronMessagePort: IpcParent<MessagePortMainLike>
 export const IpcParentWithWebSocket: IpcParent<WebSocket>
 export const IpcParentWithModuleWorker: IpcParent<Worker>
 
