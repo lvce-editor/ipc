@@ -19,10 +19,8 @@ export const create = async ({ isMessagePortOpen, messagePort }: { messagePort: 
     message: FirstNodeWorkerEventType.Message,
   })
   messagePort.start()
-  const { event, type } = await eventPromise
-  if (type !== FirstNodeWorkerEventType.Message) {
-    throw new IpcError('Failed to wait for ipc message')
-  }
+  // only the message event is registered, so the first event is always a message
+  const { event } = await eventPromise
   if ((event as MessageEvent<unknown>).data !== ReadyMessage.readyMessage) {
     throw new IpcError('unexpected first message')
   }

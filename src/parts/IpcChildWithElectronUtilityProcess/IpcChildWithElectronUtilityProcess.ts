@@ -6,7 +6,8 @@ import { IpcError } from '../IpcError/IpcError.ts'
 import * as ReadyMessage from '../ReadyMessage/ReadyMessage.ts'
 
 export const listen = () => {
-  const { parentPort } = process
+  // process.parentPort only exists inside an Electron utility process
+  const parentPort = process.parentPort as Electron.ParentPort | undefined
   if (!parentPort) {
     throw new IpcError('parent port must be defined')
   }
