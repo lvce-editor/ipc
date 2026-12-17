@@ -27,6 +27,7 @@ class TestIpc extends Ipc<MessagePort, [MessageEvent<unknown>]> {
   }
 
   onMessage(callback: (event: MessageEvent<unknown>) => void) {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the dispose test passes a stub raw ipc without addEventListener
     if (this._rawIpc && this._rawIpc.addEventListener) {
       this._rawIpc.addEventListener('message', callback)
     }

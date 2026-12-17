@@ -46,6 +46,7 @@ class IpcChildWithModuleWorkerAndMessagePort extends Ipc<MessagePort, [MessageEv
   }
 
   override dispose(): void {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the port is transferred in from outside and may be a MessagePort implementation without close()
     if (this._rawIpc.close) {
       this._rawIpc.close()
     }
