@@ -66,7 +66,7 @@ test('sendAndTransfer message', async () => {
   const array = new Uint8Array([1])
   ipc.sendAndTransfer(array, [array.buffer])
   const message = await promise
-  expect(message.data).toEqual(new Uint8Array([1]))
+  expect(message.data).toStrictEqual(new Uint8Array([1]))
   port1.close()
   port2.close()
 })

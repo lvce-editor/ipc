@@ -40,7 +40,7 @@ test('appends transferred ports and sender id to renderer requests', () => {
     },
   )
 
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     {
       id: 1,
       jsonrpc: '2.0',
@@ -65,5 +65,5 @@ test('forwards renderer responses without request parameters', () => {
 
   emitMessage({ ports: [], sender: { id: 42 } }, response)
 
-  expect(messages).toEqual([response])
+  expect(messages).toStrictEqual([response])
 })

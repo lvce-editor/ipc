@@ -37,7 +37,7 @@ test('onMessage - forward message events', async () => {
       },
     }),
   )
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     {
       id: 1,
       jsonrpc: '2.0',
@@ -73,7 +73,7 @@ test('onMessage - ignore events after first message', async () => {
       },
     }),
   )
-  expect(messages).toEqual([
+  expect(messages).toStrictEqual([
     {
       id: 1,
       jsonrpc: '2.0',

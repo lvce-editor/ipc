@@ -117,7 +117,7 @@ Node.js v18.16.1
   const { message } = error
   const stack = 'stack' in error ? error.stack : undefined
   expect(message).toBe(`ReferenceError: ProcessListeners is not defined`)
-  expect(stack).toEqual([
+  expect(stack).toStrictEqual([
     `    at Module.main (/test/packages/pty-host/src/parts/Main/Main.js:9:42)`,
     `    at /test/packages/pty-host/src/ptyHostMain.js:3:6`,
     `    at ModuleJob.run (node:internal/modules/esm/module_job:194:25)`,
