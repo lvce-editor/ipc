@@ -8,7 +8,7 @@ test('getFirstEvent', async () => {
     a: 1,
   })
   emitter.emit('a', 1)
-  expect(await promise).toEqual({
+  expect(await promise).toStrictEqual({
     event: 1,
     type: 1,
   })

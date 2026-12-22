@@ -24,7 +24,7 @@ test('data event', async () => {
   }
   process.emit('message', message, handle)
   const response = await promise
-  expect(response.data).toEqual({
+  expect(response.data).toStrictEqual({
     jsonrpc: '2.0',
     method: 'handleSocket',
     params: [
